@@ -4,7 +4,7 @@
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![Tests](<https://img.shields.io/badge/Tests-Passing%20(88%2F88)-brightgreen.svg>)](#-automated-testing)
-[![Version](https://img.shields.io/badge/Version-1.1.2-informational.svg)](https://github.com/mtwdeveloper/mtwdev-custom-attributes/releases)
+[![Version](https://img.shields.io/badge/Version-1.1.3-informational.svg)](https://github.com/mtwdeveloper/mtwdev-custom-attributes/releases)
 
 _Read this in other languages:_ [English](README.md) | [Español](README.es.md)
 
@@ -38,7 +38,7 @@ _Read this in other languages:_ [English](README.md) | [Español](README.es.md)
 
 ## 📋 Requirements
 
-- **WordPress:** 6.6 or higher (required for the `react-jsx-runtime` script dependency used by the compiled editor bundle).
+- **WordPress:** 6.6 or higher (tested up to 7.2; required for the `react-jsx-runtime` script dependency used by the compiled editor bundle).
 - **PHP:** 7.4 or higher (fully compatible with PHP 8.0, 8.1, 8.2, and 8.3).
 - **Gutenberg Block Editor:** Enabled.
 
@@ -165,6 +165,33 @@ add_filter('mtwdev_custom_attributes_unsupported_blocks', function (array $block
     return $blocks;
 });
 ```
+
+---
+
+## 📝 Changelog
+
+### 1.1.3
+- **Fix:** Extracted editor controls into a dedicated `CustomAttributesPanel` component so `useState` hooks are never called conditionally inside `withCustomAttributesControls` (React Rules of Hooks compliance).
+- **Accessibility:** Added `aria-label` attributes to the attribute-key input and remove button, replaced the unassociated `BaseControl` label with a heading, and updated the input placeholder ellipsis.
+- **Code Quality:** Enforced pure immutable updates in `handleUpdateValue` and `handleToggleBoolean`, updated `Button` props (`variant`, `size`), and moved the permission notice spacing into `editor.scss`.
+- **Compatibility:** Tested up to WordPress 7.2.
+
+### 1.1.2
+- **Fix:** Unified text domain across JavaScript and PHP to match the plugin slug for GlotPress language packs compatibility.
+- **i18n:** Added Spanish translation support and refreshed the translation template.
+
+### 1.1.1
+- Name and slug changed to `mtwdev-custom-html-attributes-for-blocks`.
+
+### 1.1.0
+- **Security:** Switched attribute validation to an allow list instead of a deny list; `xmlns:*`, `xlink:*`, `href`, `src`, and unknown names no longer reach the markup.
+- **Security:** Unauthorized saves are sanitized with `parse_blocks()`/`serialize_blocks()` on `content_save_pre` across every post type and editor path.
+- **Editor:** Replaced `blocks.registerBlockTypeAttributes` with `blocks.registerBlockType`, improved `data-*`/`aria-*` preset validation, and passed editor data with `wp_add_inline_script()` + `wp_json_encode()`.
+- **i18n:** Switched to WordPress.org language packs and removed bundled `.po`/`.mo`/`.json` files.
+- **Compatibility:** `Requires at least: 6.6`, `Tested up to: 7.1`.
+
+### 1.0.0
+- Initial release with native `WP_HTML_Tag_Processor` injection, Gutenberg Advanced panel integration, quick presets, and boolean attribute support.
 
 ---
 

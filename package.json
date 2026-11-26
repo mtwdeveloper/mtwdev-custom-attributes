@@ -20,6 +20,8 @@
     "i18n:pot": "wp i18n make-pot . languages/mtwdev-custom-html-attributes-for-blocks.pot --domain=mtwdev-custom-html-attributes-for-blocks --exclude=node_modules,tests,build,languages"
   },
   "devDependencies": {
-    "@wordpress/scripts": "34.1.0"
+    "@wordpress/scripts": "34.1.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0"
   }
 }

@@ -4,7 +4,7 @@
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple.svg)](https://php.net/)
 [![Licencia: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-green.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![Tests](<https://img.shields.io/badge/Tests-Superados%20(88%2F88)-brightgreen.svg>)](#-tests-automatizados)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.1.2-informational.svg)](https://github.com/mtwdeveloper/mtwdev-custom-attributes/releases)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-1.1.3-informational.svg)](https://github.com/mtwdeveloper/mtwdev-custom-attributes/releases)
 
 _Leer en otros idiomas:_ [English](README.md) | [Español](README.es.md)
 
@@ -38,7 +38,7 @@ _Leer en otros idiomas:_ [English](README.md) | [Español](README.es.md)
 
 ## 📋 Requisitos
 
-- **WordPress:** 6.6 o superior (necesario por la dependencia de script `react-jsx-runtime` que usa el bundle compilado del editor).
+- **WordPress:** 6.6 o superior (probado hasta 7.2; necesario por la dependencia de script `react-jsx-runtime` que usa el bundle compilado del editor).
 - **PHP:** 7.4 o superior (compatible con PHP 8.0, 8.1, 8.2 y 8.3).
 - **Editor de Bloques (Gutenberg):** Activado.
 
@@ -165,6 +165,33 @@ add_filter('mtwdev_custom_attributes_unsupported_blocks', function (array $block
     return $blocks;
 });
 ```
+
+---
+
+## 📝 Historial de Cambios
+
+### 1.1.3
+- **Corrección:** Extraídos los controles del editor a un componente dedicado `CustomAttributesPanel` para evitar llamadas condicionales a `useState` dentro de `withCustomAttributesControls` (cumplimiento de las Reglas de los Hooks de React).
+- **Accesibilidad:** Añadidos atributos `aria-label` al campo de clave del atributo y al botón de eliminar, sustituida la etiqueta sin `id` asociado de `BaseControl` por un encabezado (`<h3>`) y corregidos los puntos suspensivos tipográficos del placeholder.
+- **Calidad de código:** Actualizaciones estrictamente inmutables en `handleUpdateValue` y `handleToggleBoolean`, actualización de props de `Button` (`variant`, `size`) y traslado del margen del aviso de permisos a `editor.scss`.
+- **Compatibilidad:** Probado hasta WordPress 7.2.
+
+### 1.1.2
+- **Corrección:** Unificado el text domain entre JavaScript y PHP para coincidir con el slug del plugin y ser compatible con los language packs de GlotPress.
+- **i18n:** Añadido soporte de traducción al español y regenerada la plantilla `.pot`.
+
+### 1.1.1
+- Cambio de nombre y slug a `mtwdev-custom-html-attributes-for-blocks`.
+
+### 1.1.0
+- **Seguridad:** Validación de atributos mediante lista blanca en lugar de lista negra; `xmlns:*`, `xlink:*`, `href`, `src` y nombres desconocidos dejan de llegar al HTML.
+- **Seguridad:** Los guardados sin permiso se sanean con `parse_blocks()`/`serialize_blocks()` en `content_save_pre` cubriendo todos los tipos de entrada y vías de edición.
+- **Editor:** Sustitución de `blocks.registerBlockTypeAttributes` por `blocks.registerBlockType`, validación de prefijos incompletos (`data-`, `aria-`) y paso de datos con `wp_add_inline_script()` + `wp_json_encode()`.
+- **i18n:** Entrega mediante language packs desde translate.wordpress.org, eliminando los archivos `.po`, `.mo` y `.json` empaquetados.
+- **Compatibilidad:** `Requires at least: 6.6`, `Tested up to: 7.1`.
+
+### 1.0.0
+- Lanzamiento inicial con inyección nativa mediante `WP_HTML_Tag_Processor`, integración en el panel Avanzado de Gutenberg, presets rápidos y soporte para atributos booleanos.
 
 ---
 

@@ -2,9 +2,9 @@
 Contributors: mtwdev
 Tags: gutenberg, attributes, data-attributes, accessibility, html
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,12 @@ The source strings are English. Translations are handled by the WordPress.org tr
 3. The rendered front-end markup with the attributes injected into the block's opening tag.
 
 == Changelog ==
+
+= 1.1.3 =
+* Fix: Extracted the editor controls into a dedicated `CustomAttributesPanel` component so `useState` hooks are never called conditionally inside `withCustomAttributesControls` (React Rules of Hooks compliance).
+* Accessibility: Added `aria-label` attributes to the attribute-key input and remove button, replaced the unassociated `BaseControl` label with a heading, and used a proper ellipsis character in the placeholder text.
+* Code Quality: Enforced pure immutable updates in `handleUpdateValue` and `handleToggleBoolean`, updated `Button` props (`variant`, `size`), and moved the permission notice spacing into `editor.scss`.
+* Compatibility: Tested up to WordPress 7.2.
 
 = 1.1.2 =
 * Fix: Unified text domain across JavaScript and PHP to match the plugin slug for GlotPress language packs compatibility.

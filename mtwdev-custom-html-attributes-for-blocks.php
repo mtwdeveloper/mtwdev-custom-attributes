@@ -3,7 +3,7 @@
  * Plugin Name: mtwdev Custom HTML Attributes for Blocks
  * Plugin URI: https://github.com/mtwdeveloper/mtwdev-custom-attributes
  * Description: Easily add custom HTML attributes (data-*, aria-*, boolean, and key-value pairs) to any Gutenberg block with active security, quick presets, and native rendering.
- * Version: 1.1.2
+ * Version: 1.1.3
  * Requires at least: 6.6
  * Requires PHP: 7.4
  * Author: Marco Torres Walker (mtwdev)
@@ -23,7 +23,7 @@ namespace MTWDev\CustomAttributes;
 \defined('ABSPATH') || exit;
 
 // Plugin constants.
-\define('MTWDEV_CUSTOM_ATTRIBUTES_VERSION', '1.1.2');
+\define('MTWDEV_CUSTOM_ATTRIBUTES_VERSION', '1.1.3');
 \define('MTWDEV_CUSTOM_ATTRIBUTES_DIR', \plugin_dir_path(__FILE__));
 \define('MTWDEV_CUSTOM_ATTRIBUTES_URL', \plugin_dir_url(__FILE__));
 \define('MTWDEV_CUSTOM_ATTRIBUTES_BASENAME', \plugin_basename(__FILE__));
@@ -196,7 +196,10 @@ function is_safe_attribute_value(string $value): bool
 	}
 
 	// Remove whitespace and control characters before inspecting pseudo-protocols
-	$normalized = (string) \preg_replace('/[\x00-\x20\s]+/u', '', \strtolower($value));
+	$normalized = \preg_replace('/[\x00-\x20\s]+/u', '', \strtolower($value));
+	if ($normalized === null) {
+		return false;
+	}
 
 	$dangerous_protocols = [
 		'javascript:',
@@ -309,36 +312,18 @@ function user_can_manage_custom_attributes(): bool
 	}
 
 	// Preferred high-performance method: WP_HTML_Tag_Processor (WordPress 6.2+)
-	if (\class_exists(\WP_HTML_Tag_Processor::class)) {
-		$processor = new \WP_HTML_Tag_Processor($block_content);
+	$processor = new \WP_HTML_Tag_Processor($block_content);
 
-		if ($processor->next_tag()) {
-			foreach ($valid_attributes as $attr) {
-				if ($attr['is_boolean'] || $attr['value'] === '') {
-					$processor->set_attribute($attr['key'], true);
-				} else {
-					$processor->set_attribute($attr['key'], $attr['value']);
-				}
+	if ($processor->next_tag()) {
+		foreach ($valid_attributes as $attr) {
+			if ($attr['is_boolean'] || $attr['value'] === '') {
+				$processor->set_attribute($attr['key'], true);
+			} else {
+				$processor->set_attribute($attr['key'], $attr['value']);
 			}
-
-			return $processor->get_updated_html();
 		}
 
-		return $block_content;
-	}
-
-	// Fallback regex for environments earlier than WordPress 6.2
-	$html_to_inject = '';
-	foreach ($valid_attributes as $attr) {
-		if ($attr['is_boolean'] || $attr['value'] === '') {
-			$html_to_inject .= ' ' . $attr['key'];
-		} else {
-			$html_to_inject .= ' ' . $attr['key'] . '="' . \esc_attr($attr['value']) . '"';
-		}
-	}
-
-	if ($html_to_inject !== '') {
-		$block_content = (string) \preg_replace('/<([a-z0-9\-]+)(\s|>)/i', '<$1' . $html_to_inject . '$2', $block_content, 1);
+		return $processor->get_updated_html();
 	}
 
 	return $block_content;
@@ -436,14 +421,12 @@ function strip_custom_attributes(array &$blocks): void
 	/**
 	 * Resolve user capability dynamically so both PHP and React editor UI stay in sync.
 	 */
-	$required_cap = (string) \apply_filters('mtwdev_custom_attributes_capability', 'unfiltered_html');
-
 	\wp_add_inline_script(
 		'mtwdev-custom-attributes-editor',
 		'window.mtwdevCustomAttributesData = ' . \wp_json_encode(
 			[
 				'unsupportedBlocks'        => \array_values(get_unsupported_blocks()),
-				'canUserUseUnfilteredHTML' => \current_user_can($required_cap),
+				'canUserUseUnfilteredHTML' => user_can_manage_custom_attributes(),
 			]
 		) . ';',
 		'before'
